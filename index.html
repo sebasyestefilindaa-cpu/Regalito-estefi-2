@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>💘 Disparos de Amor</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at top, #3b0a57, #12001f);
+    font-family: Arial, sans-serif;
+}
+canvas { display: block; }
+
+.gatito {
+    position: absolute;
+    bottom: 30px;
+    font-size: 48px;
+}
+.left { left: 40px; }
+.right { right: 40px; transform: scaleX(-1); }
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="gatito left">🐱</div>
+<div class="gatito right">🐱</div>
+
+<script>
+// ================= MENSAJE =================
+const MENSAJE = [
+  "Te amo mi niña hemosha",
+  "Estefi linda ❤️"
+];
+// ==========================================
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let hearts = [];
+let targetPoints = [];
+let pointIndex = 0;
+
+// ---------- TEXTO A PUNTOS (ULTRA LEGIBLE) ----------
+function generateTextPoints(lines) {
+    const off = document.createElement("canvas");
+    off.width = 2000;
+    off.height = 520;
+    const octx = off.getContext("2d");
+
+    octx.fillStyle = "#fff";
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+    octx.font = "bold 110px Arial";
+
+    const centerY = off.height / 2;
+    const lineHeight = 135;
+
+    lines.forEach((line, i) => {
+        octx.fillText(
+            line,
+            off.width / 2,
+            centerY + (i - (lines.length - 1) / 2) * lineHeight
+        );
+    });
+
+    const data = octx.getImageData(0, 0, off.width, off.height).data;
+    targetPoints = [];
+
+    for (let y = 0; y < off.height; y += 3) {
+        for (let x = 0; x < off.width; x += 3) {
+            if (data[(y * off.width + x) * 4 + 3] > 80) {
+                targetPoints.push({
+                    x: x + canvas.width / 2 - off.width / 2,
+                    y: y + canvas.height / 2 - off.height / 2
+                });
+            }
+        }
+    }
+}
+
+// ---------- CORAZÓN ----------
+function createHeart(x, y, vx, vy) {
+    return {
+        x, y, vx, vy,
+        tx: null, ty: null,
+        size: 6 + Math.random() * 2
+    };
+}
+
+function drawHeart(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s / 20, s / 20);
+    ctx.fillStyle = "#ff5fa2";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-10, -10, -25, 5, 0, 25);
+    ctx.bezierCurveTo(25, 5, 10, -10, 0, 0);
+    ctx.fill();
+    ctx.restore();
+}
+
+// ---------- DISPAROS ULTRA RÁPIDOS ----------
+function shootHearts() {
+    if (pointIndex >= targetPoints.length) return;
+
+    const y = canvas.height - 80;
+
+    let h1 = createHeart(90, y, 3.8, -4.8);
+    h1.tx = targetPoints[pointIndex].x;
+    h1.ty = targetPoints[pointIndex].y;
+    pointIndex++;
+    hearts.push(h1);
+
+    if (pointIndex < targetPoints.length) {
+        let h2 = createHeart(canvas.width - 90, y, -3.8, -4.8);
+        h2.tx = targetPoints[pointIndex].x;
+        h2.ty = targetPoints[pointIndex].y;
+        pointIndex++;
+        hearts.push(h2);
+    }
+}
+
+// ---------- ANIMACIÓN (ATRACCIÓN FUERTE) ----------
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    hearts.forEach(h => {
+        h.x += h.vx;
+        h.y += h.vy;
+
+        if (h.tx !== null) {
+            h.x += (h.tx - h.x) * 0.45;
+            h.y += (h.ty - h.y) * 0.45;
+        }
+
+        drawHeart(h.x, h.y, h.size);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+// ---------- INICIO ----------
+generateTextPoints(MENSAJE);
+
+// ⚡ VELOCIDAD EXTREMA
+setInterval(shootHearts, 10);
+
+animate();
+
+addEventListener("resize", () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+});
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
